@@ -134,19 +134,20 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const question = typeof body.question === "string" ? body.question.trim() : "";
       const mode = ["Советник","Аналитик","Ироничный","Исследование","Судья","Психологический разбор","Стратег","Адвокат дьявола","Генератор идей"].includes(body.mode) ? body.mode : "Советник";
+      const category = typeof body.category === "string" ? body.category.slice(0,80) : "Общее";
       const history = Array.isArray(body.history) ? body.history.slice(-2).filter(x => x && typeof x.role === "string" && typeof x.content === "string" && ["user","assistant"].includes(x.role)).map(x => ({role:x.role,content:x.content.slice(0,240)})) : [];
       if (question.length < 5 || question.length > 600) return json(res, 400, { error:"Вопрос должен содержать от 5 до 600 символов." });
       if (/https?:\/\/|<script|\[url=/i.test(question)) return json(res, 400, { error:"Ссылки и разметка в обращениях не принимаются." });
       const ip = clientIp(req);
       if (inFlight.has(ip)) return json(res, 429, { error:"Комитет уже рассматривает ваше обращение. Дождитесь ответа." });
-      const cacheKey = crypto.createHash("sha256").update(JSON.stringify([question, mode, history])).digest("hex");
+      const cacheKey = crypto.createHash("sha256").update(JSON.stringify([question, mode, category, history])).digest("hex");
       const cached = verdictCache.get(cacheKey);
       if (cached && Date.now() - cached.at < 120_000) {
         return json(res, 200, { answer:cached.answer, issuedAt:cached.issuedAt, cached:true });
       }
       inFlight.add(ip);
       try {
-        const answer = await createVerdict(question, mode, history);
+        const answer = await createVerdict(question + "\\nКатегория обращения: " + category, mode, history);
         stats.verdicts++;
         const issuedAt = new Date().toISOString();
         verdictCache.set(cacheKey, { answer, issuedAt, at:Date.now() });
