@@ -17,4 +17,17 @@ document.querySelector("#use-daily").addEventListener("click",()=>{input.value=d
 function setDaily(){const day=Math.floor(Date.now()/86400000),item=dailyCases[day%dailyCases.length];document.querySelector("#daily-title").textContent=item[0];document.querySelector("#daily-case").textContent=item[1]}
 function setSeason(){const now=new Date(),month=now.getMonth()+1,day=now.getDate();let season=month===12||month<=2?"winter":month<=5?"spring":month<=8?"summer":"autumn";const newYear=(month===12&&day>=20)||(month===1&&day<=7);document.documentElement.dataset.season=season;if(newYear)document.documentElement.dataset.festival="newyear";const names={winter:"Зима",spring:"Весна",summer:"Лето",autumn:"Осень"};const status=document.querySelector(".status");if(status){status.innerHTML="<i></i> система активна · "+(newYear?"новогодний режим":names[season].toLowerCase())}}
 function addPetals(){if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const season=document.documentElement.dataset.season||"spring";const layer=document.createElement("div");layer.className="petal-layer";layer.setAttribute("aria-hidden","true");document.body.append(layer);const count=season==="winter"?24:season==="summer"?18:16;for(let i=0;i<count;i++){const particle=document.createElement("i");particle.className="falling-petal";particle.style.setProperty("--x",Math.random()*100+"%");particle.style.setProperty("--size",(season==="winter"?3+Math.random()*5:7+Math.random()*8)+"px");particle.style.setProperty("--duration",(season==="winter"?8+Math.random()*12:15+Math.random()*19)+"s");particle.style.setProperty("--delay",(-Math.random()*30)+"s");particle.style.setProperty("--rotation",Math.random()*180+"deg");particle.style.setProperty("--drift",(Math.random()*100-50)+"px");particle.style.setProperty("--opacity",(.25+Math.random()*.38).toFixed(2));layer.append(particle)}}
+// Скрытый вход: три нажатия по знаку и имени основателя.
+const founderSecret=document.querySelector("#founder-secret");
+if(founderSecret){
+ let founderClicks=0, founderTimer;
+ const countFounderClick=()=>{
+  founderClicks++;
+  clearTimeout(founderTimer);
+  if(founderClicks>=3){window.location.assign("/admin");return}
+  founderTimer=setTimeout(()=>{founderClicks=0},1800);
+ };
+ founderSecret.addEventListener("click",countFounderClick);
+ founderSecret.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();countFounderClick()}});
+}
 setSeason();setDaily();addPetals();renderHistory();
