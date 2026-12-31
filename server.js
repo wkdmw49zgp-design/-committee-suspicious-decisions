@@ -103,8 +103,12 @@ async function createVerdict(question) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = response.status === 429 ? "Комиссия перегружена. Попробуйте чуть позже." : "Не удалось получить вердикт. Попробуйте ещё раз.";
-    throw new Error(message);
+    const apiMessage = payload.error?.message || "No error message returned";
+    console.error("[OpenAI API]", JSON.stringify({ status: response.status, message: apiMessage, model: process.env.OPENAI_MODEL || "gpt-4.1-mini" }));
+    if (response.status === 401 || response.status === 403) throw new Error("OpenAI отклонил API-ключ. Проверьте ключ и доступ проекта.");
+    if (response.status === 429) throw new Error("OpenAI сообщает об ограничении запросов или недостатке средств на API-балансе.");
+    if (response.status === 404) throw new Error("Указанная модель OpenAI не найдена или недоступна этому API-проекту.");
+    throw new Error("Ошибка OpenAI (код " + response.status + "). Администратор может посмотреть подробности в логах Render.");
   }
   const answer = payload.choices?.[0]?.message?.content?.trim();
   if (!answer) throw new Error("Комиссия не смогла сформулировать решение.");
