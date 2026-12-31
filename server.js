@@ -87,12 +87,12 @@ function sendFile(res, filename) {
   });
 }
 async function createVerdict(question) {
-  if (!process.env.OPENROUTER_API_KEY) throw new Error("Сервис ИИ пока не настроен. Администратору нужно добавить бесплатный API-ключ OpenRouter.");
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  if (!process.env.GROQ_API_KEY) throw new Error("Сервис ИИ пока не настроен. Администратору нужно добавить API-ключ Groq.");
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
-    headers: { "Authorization": "Bearer " + process.env.OPENROUTER_API_KEY, "Content-Type":"application/json" },
+    headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "Content-Type":"application/json" },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || "openrouter/free",
+      model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
       temperature: 0.72,
       max_tokens: 300,
       messages: [
@@ -104,12 +104,12 @@ async function createVerdict(question) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const apiMessage = payload.error?.message || "No error message returned";
-    console.error("[OpenRouter API]", JSON.stringify({ status: response.status, message: apiMessage, model: process.env.OPENROUTER_MODEL || "openrouter/free" }));
-    if (response.status === 401 || response.status === 403) throw new Error("OpenRouter отклонил API-ключ. Проверьте ключ.");
-    if (response.status === 402) throw new Error("Бесплатный маршрут OpenRouter недоступен для этого запроса или аккаунта.");
-    if (response.status === 429) throw new Error("Достигнут бесплатный лимит OpenRouter. Попробуйте позже.");
-    if (response.status === 404) throw new Error("Бесплатные модели OpenRouter сейчас недоступны. Попробуйте позже.");
-    throw new Error("Ошибка OpenRouter (код " + response.status + "). Подробности доступны в логах Render.");
+    console.error("[Groq API]", JSON.stringify({ status: response.status, message: apiMessage, model: process.env.GROQ_MODEL || "openai/gpt-oss-20b" }));
+    if (response.status === 401 || response.status === 403) throw new Error("Groq отклонил API-ключ. Проверьте ключ.");
+    if (response.status === 402) throw new Error("Бесплатный маршрут Groq недоступен для этого запроса или аккаунта.");
+    if (response.status === 429) throw new Error("Достигнут бесплатный лимит Groq. Попробуйте позже.");
+    if (response.status === 404) throw new Error("Бесплатные модели Groq сейчас недоступны. Попробуйте позже.");
+    throw new Error("Ошибка Groq (код " + response.status + "). Подробности доступны в логах Render.");
   }
   const answer = payload.choices?.[0]?.message?.content?.trim();
   if (!answer) throw new Error("Комиссия не смогла сформулировать решение.");
@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "GET" && url.pathname === "/api/admin/stats") {
     if (!isAdmin(req)) return json(res, 401, { error:"Требуется авторизация." });
-    return json(res, 200, { ...stats, uptimeSeconds:Math.floor((Date.now() - stats.startedAt)/1000), apiConfigured:!!process.env.OPENROUTER_API_KEY });
+    return json(res, 200, { ...stats, uptimeSeconds:Math.floor((Date.now() - stats.startedAt)/1000), apiConfigured:!!process.env.GROQ_API_KEY });
   }
   if (req.method === "GET" && url.pathname === "/admin") return sendFile(res, "admin.html");
   if (req.method === "GET" && url.pathname === "/") return sendFile(res, "index.html");
