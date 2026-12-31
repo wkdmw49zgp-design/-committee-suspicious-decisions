@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b12"><meta name="description" content="Комитет по сомнительным решениям. Задайте вопрос и получите вердикт.">
+  <title>Комитет по сомнительным решениям</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="/"><span class="brand-mark">К</span><span>К.С.Р.</span></a><span class="status"><i></i> организация сомнительной компетенции</span></header>
+    <section class="intro">
+      <p class="eyebrow">Заседание открыто · протокол № 001</p>
+      <h1>Комитет по<br><em>сомнительным</em><br>решениям.</h1>
+      <p class="lead">Мы не решаем ваши проблемы. Мы внимательно изучаем их, делаем серьёзное лицо и выносим вердикт.</p>
+    </section>
+    <section class="panel" aria-labelledby="form-title">
+      <div class="panel-head"><span class="tag">Приёмная комиссия</span><span class="stamp">НА РАССМОТРЕНИИ</span></div>
+      <h2 id="form-title">Излагайте ситуацию.</h2>
+      <p class="hint">Любой вопрос. От жизненно важного до «почему я зашёл на кухню».</p>
+      <form id="question-form">
+        <label class="sr-only" for="question">Ваш вопрос</label>
+        <textarea id="question" maxlength="600" minlength="5" placeholder="Например: стоит ли начинать новую жизнь с понедельника?" required></textarea>
+        <div class="form-meta"><span id="char-count">0 / 600</span><span>Конфиденциальность: история хранится только в этом браузере</span></div>
+        <button id="submit" type="submit"><span>Вынести вердикт</span><b>↗</b></button>
+      </form>
+      <div id="result" class="result" hidden aria-live="polite">
+        <div class="result-label"><span class="tag">Решение комиссии</span><span id="result-time"></span></div>
+        <p id="answer"></p>
+        <button id="copy" class="copy-button" type="button">Скопировать вердикт</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="loading" id="loading" hidden><span class="spinner"></span> Комиссия совещается. Не мешайте важным людям.</div>
+    </section>
+    <section class="history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">Архив обращений</h2><button id="clear-history" type="button">Очистить</button></div><div id="history-list" class="history-list"><p class="empty">Пока ни одного дела. Подозрительно спокойно.</p></div></section>
+    <footer><span>Ни один здравый смысл не пострадал. Наверное.</span><a href="/admin">служебный вход</a><span class="version">К.С.Р. / 2.0</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body></html>
