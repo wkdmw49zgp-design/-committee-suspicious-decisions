@@ -8,6 +8,7 @@ const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 3000);
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".ico":"image/x-icon" };
 const limits = new Map();
+const adminLoginLimits = new Map();
 const stats = { requests: 0, verdicts: 0, rejected: 0, startedAt: Date.now() };
 const WINDOW = 60_000;
 const MAX_REQUESTS = 8;
@@ -53,6 +54,13 @@ function readBody(req, max = 5000) {
 function clientIp(req) {
   // Trust only the direct connection address; do not trust arbitrary forwarded headers.
   return req.socket.remoteAddress || "unknown";
+}
+function adminLoginAllowed(req) {
+  const now = Date.now(), ip = clientIp(req);
+  const recent = (adminLoginLimits.get(ip) || []).filter(t => now - t < WINDOW);
+  if (recent.length >= 5) { adminLoginLimits.set(ip, recent); return false; }
+  recent.push(now); adminLoginLimits.set(ip, recent);
+  return true;
 }
 function rateAllowed(req) {
   const now = Date.now(), ip = clientIp(req);
@@ -133,6 +141,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && url.pathname === "/api/admin/login") {
+    if (!adminLoginAllowed(req)) return json(res, 429, { error:"Слишком много попыток входа. Попробуйте позже." });
     if (!process.env.ADMIN_PASSWORD || !process.env.SESSION_SECRET) return json(res, 503, { error:"Админ-доступ не настроен." });
     if (req.headers.origin && req.headers.host && new URL(req.headers.origin).host !== req.headers.host) return json(res, 403, { error:"Запрос отклонён." });
     try {
