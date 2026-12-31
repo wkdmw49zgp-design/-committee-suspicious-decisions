@@ -80,3 +80,7 @@ html[data-season="autumn"] .falling-petal{border-radius:100% 0 100% 0;background
 html[data-festival="newyear"] body:after{background:radial-gradient(ellipse at 12% 12%,rgba(241,204,130,.18),transparent 28%),radial-gradient(ellipse at 85% 20%,rgba(191,220,239,.16),transparent 30%),radial-gradient(ellipse at 50% 90%,rgba(231,185,178,.1),transparent 38%)}
 html[data-festival="newyear"] .brand-mark{box-shadow:0 0 25px rgba(241,204,130,.25);border-color:#e8c98c}
 @media(prefers-reduced-motion:reduce){.falling-petal{display:none}}
+
+
+/* Скрытые элементы интерфейса должны оставаться скрытыми, даже при заданном display в стилях. */
+[hidden]{display:none!important}
