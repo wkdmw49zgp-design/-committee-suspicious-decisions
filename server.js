@@ -101,19 +101,6 @@ async function createVerdict(question) {
       ]
     })
   });
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type":"application/json" },
-    body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-      temperature: 0.9,
-      max_tokens: 220,
-      messages: [
-        { role:"system", content:"Ты — Комитет по сомнительным решениям. Дай короткий, остроумный и понятный вердикт на вопрос пользователя. Стиль ответа: " + style + ". Отвечай на русском, 2–5 предложений. Будь смешным, но не унижай человека. Если вопрос серьёзный, ответь бережно и по делу, без шуток. Не выдавай опасные инструкции и не помогай с причинением вреда, самоповреждением, наркотиками, алкоголем, оружием, преступлениями или обходом правил. В таких случаях мягко откажи и предложи безопасный вариант. Не утверждай, что ты врач, юрист или другой специалист." },
-        { role:"user", content: question }
-      ]
-    })
-  });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = response.status === 429 ? "Комиссия перегружена. Попробуйте чуть позже." : "Не удалось получить вердикт. Попробуйте ещё раз.";
