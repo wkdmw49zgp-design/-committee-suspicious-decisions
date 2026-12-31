@@ -104,7 +104,7 @@ async function createVerdict(question, mode = "Советник", history = []) 
       ],
       ...(mode === "Исследование" ? { tools: [{ type: "browser_search" }] } : {})
     }),
-    signal: AbortSignal.timeout(45000)
+    signal: AbortSignal.timeout(20000)
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -159,7 +159,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       stats.rejected++;
       const timedOut = e.name === "TimeoutError" || e.name === "AbortError";
-      return json(res, timedOut ? 504 : 400, { error:timedOut ? "Комитет слишком долго ждал ответ от ИИ. Попробуйте ещё раз." : (e.message || "Ошибка обработки обращения.") });
+      return json(res, timedOut ? 504 : 400, { error:timedOut ? "ИИ не ответил за 20 секунд. Запрос остановлен, чтобы экран не зависал. Попробуйте ещё раз чуть позже." : (e.message || "Ошибка обработки обращения.") });
     }
   }
 
