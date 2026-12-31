@@ -9,6 +9,8 @@ const PORT = Number(process.env.PORT || 3000);
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".ico":"image/x-icon" };
 const limits = new Map();
 const adminLoginLimits = new Map();
+const inFlight = new Set();
+const verdictCache = new Map();
 const stats = { requests: 0, verdicts: 0, rejected: 0, startedAt: Date.now() };
 const WINDOW = 60_000;
 const MAX_REQUESTS = 8;
@@ -94,10 +96,9 @@ async function createVerdict(question, mode = "Советник", history = []) 
     body: JSON.stringify({
       model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
       temperature: 0.35,
-      max_tokens: 320,
+      max_tokens: 220,
       messages: [
-        { role:"system", content:"Ты — Комитет по сомнительным решениям, проект создал Клупа. Отвечай на русском, строго по вопросу, без лишних отступлений. Обычно 2–4 предложения. Не выдумывай факты. Если имя неоднозначно и контекста недостаточно, задай один короткий уточняющий вопрос. Режимы: Советник — спокойно и бережно; Аналитик — кратко и структурно; Ироничный — лёгкая доброжелательная ирония; Исследование — ищи только относящиеся к вопросу факты и кратко укажи источники. Не используй поиск в обычных режимах. Учитывай только переданную историю. Соблюдай безопасность." },
-        { role:"system", content:"Текущий режим общения: " + mode + ". Следуй ему." },
+        { role:"system", content:"Ты — Комитет по сомнительным решениям, проект создал Клупа. Отвечай по-русски кратко, обычно 2–3 предложения, строго по вопросу. Не выдумывай факты; при неоднозначности задай один короткий вопрос. Режим: " + mode + ". Советник — спокойно; Аналитик — структурно; Ироничный — мягкая ирония; Исследование — только относящиеся к вопросу факты и краткие источники. Без поиска вне режима Исследование. Соблюдай безопасность." },
         ...history,
         { role:"user", content: question }
       ],
@@ -131,12 +132,30 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const question = typeof body.question === "string" ? body.question.trim() : "";
       const mode = ["Советник","Аналитик","Ироничный","Исследование"].includes(body.mode) ? body.mode : "Советник";
-      const history = Array.isArray(body.history) ? body.history.slice(-4).filter(x => x && typeof x.role === "string" && typeof x.content === "string" && ["user","assistant"].includes(x.role)).map(x => ({role:x.role,content:x.content.slice(0,500)})) : [];
+      const history = Array.isArray(body.history) ? body.history.slice(-2).filter(x => x && typeof x.role === "string" && typeof x.content === "string" && ["user","assistant"].includes(x.role)).map(x => ({role:x.role,content:x.content.slice(0,240)})) : [];
       if (question.length < 5 || question.length > 600) return json(res, 400, { error:"Вопрос должен содержать от 5 до 600 символов." });
       if (/https?:\/\/|<script|\[url=/i.test(question)) return json(res, 400, { error:"Ссылки и разметка в обращениях не принимаются." });
-      const answer = await createVerdict(question, mode, history);
-      stats.verdicts++;
-      return json(res, 200, { answer, issuedAt:new Date().toISOString() });
+      const ip = clientIp(req);
+      if (inFlight.has(ip)) return json(res, 429, { error:"Комитет уже рассматривает ваше обращение. Дождитесь ответа." });
+      const cacheKey = crypto.createHash("sha256").update(JSON.stringify([question, mode, history])).digest("hex");
+      const cached = verdictCache.get(cacheKey);
+      if (cached && Date.now() - cached.at < 120_000) {
+        return json(res, 200, { answer:cached.answer, issuedAt:cached.issuedAt, cached:true });
+      }
+      inFlight.add(ip);
+      try {
+        const answer = await createVerdict(question, mode, history);
+        stats.verdicts++;
+        const issuedAt = new Date().toISOString();
+        verdictCache.set(cacheKey, { answer, issuedAt, at:Date.now() });
+        if (verdictCache.size > 200) {
+          for (const [key, value] of verdictCache) if (Date.now() - value.at > 120_000) verdictCache.delete(key);
+          while (verdictCache.size > 200) verdictCache.delete(verdictCache.keys().next().value);
+        }
+        return json(res, 200, { answer, issuedAt });
+      } finally {
+        inFlight.delete(ip);
+      }
     } catch (e) {
       stats.rejected++;
       const timedOut = e.name === "TimeoutError" || e.name === "AbortError";
