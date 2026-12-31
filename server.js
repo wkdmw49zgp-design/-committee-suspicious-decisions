@@ -96,7 +96,7 @@ async function createVerdict(question, mode = "Советник", history = []) 
     body: JSON.stringify({
       model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
       temperature: 0.35,
-      max_tokens: 220,
+      max_tokens: 380,
       messages: [
         { role:"system", content:"Ты — Комитет по сомнительным решениям, проект создал Клупа. Отвечай по-русски кратко, обычно 2–3 предложения, строго по вопросу. Не выдумывай факты; при неоднозначности задай один короткий вопрос. Режим: " + mode + ". Советник — спокойно; Аналитик — структурно; Ироничный — мягкая ирония; Исследование — только относящиеся к вопросу факты и краткие источники. Без поиска вне режима Исследование. Соблюдай безопасность." },
         ...history,
@@ -117,6 +117,8 @@ async function createVerdict(question, mode = "Советник", history = []) 
     throw new Error("Ошибка Groq (код " + response.status + "). Подробности доступны в логах Render.");
   }
   const answer = payload.choices?.[0]?.message?.content?.trim();
+  const finishReason = payload.choices?.[0]?.finish_reason;
+  if (finishReason === "length") throw new Error("Ответ ИИ не поместился целиком. Повторите запрос: Комитет попробует сформулировать короче.");
   if (!answer) throw new Error("Комиссия не смогла сформулировать решение.");
   return answer.slice(0, 1200);
 }
