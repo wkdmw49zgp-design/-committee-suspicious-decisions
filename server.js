@@ -88,14 +88,19 @@ function sendFile(res, filename) {
 }
 async function createVerdict(question) {
   if (!process.env.OPENAI_API_KEY) throw new Error("Сервис ИИ пока не настроен. Администратору нужно добавить API-ключ.");
-  const styles = [
-    "едкий, но доброжелательный сарказм",
-    "абсурдный юмор и неожиданные сравнения",
-    "спокойный и действительно полезный совет",
-    "сухой официальный язык комиссии, которая слишком серьёзно относится к ерунде",
-    "ироничная поддержка без издевательства над человеком"
-  ];
-  const style = styles[crypto.randomInt(styles.length)];
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type":"application/json" },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      temperature: 0.72,
+      max_tokens: 300,
+      messages: [
+        { role:"system", content:"Ты — тёплый, спокойный и внимательный собеседник проекта «Комитет». Помогаешь человеку разобраться в сомнениях и повседневных решениях без сарказма, насмешек, высокомерия и канцелярского тона. Отвечай на русском, естественно и по-человечески, обычно 3–6 предложений. Сначала покажи, что понял суть, затем предложи ясный взгляд или один небольшой практичный следующий шаг. Не дави, не морализируй и не обещай, что всё обязательно будет хорошо. Если вопрос лёгкий, можно добавить мягкий добрый юмор. Если тема серьёзная, отвечай бережно и прямо. Не утверждай, что ты врач, психолог, юрист или другой специалист. Не выдавай опасные инструкции и не помогай с причинением вреда, самоповреждением, наркотиками, алкоголем, оружием, преступлениями или обходом правил; в таких случаях мягко откажи и предложи безопасную альтернативу." },
+        { role:"user", content: question }
+      ]
+    })
+  });
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Authorization": "Bearer " + process.env.OPENAI_API_KEY, "Content-Type":"application/json" },
