@@ -84,3 +84,16 @@ html[data-festival="newyear"] .brand-mark{box-shadow:0 0 25px rgba(241,204,130,.
 
 /* Скрытые элементы интерфейса должны оставаться скрытыми, даже при заданном display в стилях. */
 [hidden]{display:none!important}
+
+/* Комитет 4.0 */
+.mode-wrap select,.archive-tools input,.archive-tools select{font:inherit;color:var(--white);background:rgba(8,8,9,.82);border:1px solid rgba(231,185,178,.25);border-radius:10px;padding:10px 12px;min-width:0}
+.mode-wrap select:focus,.archive-tools input:focus,.archive-tools select:focus{outline:2px solid rgba(231,185,178,.35);outline-offset:2px}
+.archive-tools{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.archive-tools input{flex:1 1 220px}
+.archive-tools select{flex:0 1 150px}
+.history-card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.history-card-actions button{font-size:10px}
+.founder-secret{cursor:pointer;width:max-content;max-width:100%;margin:0 auto;user-select:none}
+.founder-secret:focus-visible{outline:2px solid var(--rose-bright);outline-offset:5px;border-radius:12px}
+[hidden]{display:none!important}
+@media(max-width:560px){.mode-wrap{align-items:flex-start;flex-direction:column;gap:6px}.mode-wrap select{width:100%}.archive-tools{flex-direction:column}.archive-tools input,.archive-tools select{width:100%;flex:auto}}
