@@ -60,3 +60,23 @@ footer a{color:#cbb6b0;text-decoration:none}footer a:hover{color:var(--rose-brig
 .dossier{margin:38px 0;text-align:center}.dossier h2{margin-top:16px}.dossier h3{font-family:Georgia,serif;font-size:25px;font-weight:400;color:var(--rose-bright);margin:8px}.dossier>p:not(.eyebrow){max-width:560px;margin:12px auto;color:#d0c2bd}.founder-mark{display:grid;place-items:center;margin:24px auto 0;width:68px;height:68px;border:1px solid var(--rose);border-radius:50%;font:36px Georgia,serif;color:var(--rose-bright);box-shadow:0 0 28px #e7b9b222}.dossier-facts{display:grid;grid-template-columns:110px 1fr;gap:8px;max-width:430px;margin:24px auto 0;text-align:left;font-size:12px}.dossier-facts span{color:var(--muted)}.dossier-facts b{font-weight:500;color:var(--white)}
 @media(max-width:680px){.nav{display:none}.topbar{flex-wrap:wrap}.status{margin-left:auto}}
 @media print{body:before,body:after,.topbar,.intro,.panel form,.daily,.history,footer,.result-actions{display:none!important}.shell{width:100%;padding:0}.panel{background:white;color:#222;border:0;box-shadow:none}.result p{color:#222;background:white}.seal{color:#222;border-color:#555}}
+
+
+/* Автоматические сезонные темы */
+html[data-season="winter"]{--rose:#b9d5e7;--rose-bright:#e1f1ff;--muted:#a9bac8}
+html[data-season="winter"] body:before{background:radial-gradient(ellipse at 50% 0%,rgba(113,163,202,.22),transparent 48%),linear-gradient(180deg,rgba(4,12,22,.35),rgba(4,10,18,.78)),linear-gradient(145deg,#101d2b,#080d16 65%,#101722)}
+html[data-season="winter"] body:after{background:radial-gradient(ellipse at 75% 30%,rgba(155,205,238,.15),transparent 40%),radial-gradient(ellipse at 18% 72%,rgba(111,157,194,.11),transparent 36%)}
+html[data-season="winter"] .falling-petal{width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(191,224,246,.65));filter:drop-shadow(0 0 5px rgba(205,232,255,.4))}
+html[data-season="spring"]{--rose:#e7b9b2;--rose-bright:#f2d0c8;--muted:#b9aaa5}
+html[data-season="spring"] body:before{background:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.58) 48%,rgba(0,0,0,.82)),url("/cherry-background.svg") center top/cover no-repeat}
+html[data-season="summer"]{--rose:#e9c987;--rose-bright:#ffe5a8;--muted:#c5b99f}
+html[data-season="summer"] body:before{background:radial-gradient(ellipse at 70% 8%,rgba(255,211,119,.23),transparent 42%),linear-gradient(180deg,rgba(15,13,7,.28),rgba(9,9,7,.7) 50%,rgba(5,5,5,.88)),linear-gradient(145deg,#25301d,#11170f 60%,#090b08)}
+html[data-season="summer"] body:after{background:radial-gradient(ellipse at 72% 25%,rgba(255,214,129,.16),transparent 38%),radial-gradient(ellipse at 15% 70%,rgba(132,170,102,.12),transparent 36%)}
+html[data-season="summer"] .falling-petal{width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5c9,#d9b66d 65%,rgba(196,156,76,.2));filter:drop-shadow(0 0 7px rgba(255,219,139,.45))}
+html[data-season="autumn"]{--rose:#d69a65;--rose-bright:#f0c08d;--muted:#b9a596}
+html[data-season="autumn"] body:before{background:radial-gradient(ellipse at 70% 10%,rgba(191,111,57,.2),transparent 44%),linear-gradient(180deg,rgba(12,8,5,.25),rgba(8,7,6,.68) 50%,rgba(5,5,5,.9)),linear-gradient(145deg,#302016,#17110d 60%,#090807)}
+html[data-season="autumn"] body:after{background:radial-gradient(ellipse at 75% 30%,rgba(220,139,74,.15),transparent 40%),radial-gradient(ellipse at 18% 72%,rgba(150,83,44,.12),transparent 36%)}
+html[data-season="autumn"] .falling-petal{border-radius:100% 0 100% 0;background:linear-gradient(145deg,#e9b46c,#a95432);filter:drop-shadow(0 0 5px rgba(222,143,78,.2))}
+html[data-festival="newyear"] body:after{background:radial-gradient(ellipse at 12% 12%,rgba(241,204,130,.18),transparent 28%),radial-gradient(ellipse at 85% 20%,rgba(191,220,239,.16),transparent 30%),radial-gradient(ellipse at 50% 90%,rgba(231,185,178,.1),transparent 38%)}
+html[data-festival="newyear"] .brand-mark{box-shadow:0 0 25px rgba(241,204,130,.25);border-color:#e8c98c}
+@media(prefers-reduced-motion:reduce){.falling-petal{display:none}}
