@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 960" fill="none">
+<defs>
+ <radialGradient id="shade"><stop stop-color="#161616" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></radialGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .13"/></feComponentTransfer></filter>
+ <g id="flower" stroke="#dedede" stroke-width="1.5" stroke-linecap="round" fill="#bcbcbc" fill-opacity=".72">
+  <ellipse cx="0" cy="-22" rx="10" ry="22"/><ellipse cx="21" cy="-7" rx="10" ry="22" transform="rotate(72 21 -7)"/><ellipse cx="13" cy="18" rx="10" ry="22" transform="rotate(144 13 18)"/><ellipse cx="-13" cy="18" rx="10" ry="22" transform="rotate(216 -13 18)"/><ellipse cx="-21" cy="-7" rx="10" ry="22" transform="rotate(288 -21 -7)"/><circle r="5" fill="#090909"/>
+ </g>
+ <g id="petal" fill="#f3f3f3"><path d="M0 0C-12 -7 -12 -24 0 -31C12 -24 12 -7 0 0Z"/></g>
+</defs>
+<rect width="1680" height="960" fill="#030303"/>
+<g opacity=".32" stroke="#aaa" stroke-width="1"><circle cx="850" cy="470" r="430"/><path d="M0 760Q420 690 750 850T1680 710" stroke-dasharray="3 13"/></g>
+<g stroke="#aaa" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M1680 620Q1490 580 1370 450T1160 240"/><path d="M1680 760Q1470 700 1330 720T1070 880"/><path d="M0 40Q170 130 260 240T420 340" stroke-width="3"/></g>
+<g opacity=".8">
+ <use href="#flower" transform="translate(1370 450) scale(1.3)"/><use href="#flower" transform="translate(1450 510) scale(1.05)"/><use href="#flower" transform="translate(1510 390) scale(1.35)"/><use href="#flower" transform="translate(1590 470) scale(1.15)"/><use href="#flower" transform="translate(1280 560) scale(.9)"/><use href="#flower" transform="translate(1600 650) scale(1.3)"/><use href="#flower" transform="translate(1480 720) scale(1.1)"/><use href="#flower" transform="translate(1180 850) scale(1.25)"/><use href="#flower" transform="translate(1300 890) scale(.9)"/><use href="#flower" transform="translate(1550 850) scale(1.2)"/><use href="#flower" transform="translate(70 90) scale(.8)"/><use href="#flower" transform="translate(180 145) scale(.65)"/>
+</g>
+<g opacity=".95"><use href="#petal" transform="translate(180 210) rotate(-35) scale(.8)"/><use href="#petal" transform="translate(500 120) rotate(25) scale(.55)"/><use href="#petal" transform="translate(720 350) rotate(55) scale(.7)"/><use href="#petal" transform="translate(1030 150) rotate(80) scale(.55)"/><use href="#petal" transform="translate(1150 650) rotate(-20) scale(.8)"/><use href="#petal" transform="translate(900 820) rotate(30) scale(.6)"/><use href="#petal" transform="translate(350 720) rotate(80) scale(.45)"/><use href="#petal" transform="translate(1600 230) rotate(40) scale(.65)"/></g>
+<rect width="1680" height="960" fill="url(#shade)"/><rect width="1680" height="960" filter="url(#grain)" opacity=".42"/>
+</svg>
