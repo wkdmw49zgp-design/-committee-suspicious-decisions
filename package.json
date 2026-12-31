@@ -1,0 +1,8 @@
+{
+  "name": "committee-suspicious-decisions",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Комитет по сомнительным решениям",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
