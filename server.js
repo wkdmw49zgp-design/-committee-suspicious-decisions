@@ -90,35 +90,44 @@ function sendFile(res, filename) {
 }
 async function createVerdict(question, mode = "Советник", history = []) {
   if (!process.env.GROQ_API_KEY) throw new Error("Сервис ИИ пока не настроен. Администратору нужно добавить API-ключ Groq.");
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "Content-Type":"application/json" },
-    body: JSON.stringify({
-      model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-      temperature: 0.35,
-      max_tokens: mode === "Стандартный" ? 160 : 380,
-      messages: [
-        { role:"system", content:"Ты — Комитет по сомнительным решениям. Создатель проекта — Клупа; OpenAI и Groq только поставщики технологий. ИМЯ СОЗДАТЕЛЯ ПИШЕТСЯ СТРОГО «КЛУПА» (К-Л-У-П-А), НЕ «КЛУБА». Это имя собственное, его нельзя исправлять, склонять с заменой букв или путать со словом «клуб». Во всех ответах используй написание «Клупа». При вопросе об авторстве отвечай: «Проект создал Клупа». Не выдумывай факты. Отвечай по-русски, полезно и конкретно. Обычно используй структуру: «Суть дела», «Разбор», «Вердикт», «Следующий шаг», но не добавляй пустые заголовки и не раздувай простой ответ. Если фактов критически мало, сначала задай один точный уточняющий вопрос вместо уверенного вывода. Разделяй известное и предположения. Не соглашайся автоматически с пользователем, мягко указывай на слабые места аргументов. Не обещай гарантированный результат. Режим: " + mode + ". Стандартный — отвечай прямо и простыми словами, коротко (обычно 1–3 предложения), без заголовков, канцелярита, театральных формулировок и лишних рассуждений; сначала дай конкретный ответ, затем только при необходимости одно короткое пояснение. Не изображай заседание и не раздувай бытовой вопрос до вердикта. Советник — спокойно; Аналитик — структурно; Ироничный — мягкая ирония; Исследование — факты и источники, только при доступности поиска; Судья — равноправно разбери стороны; Психологический разбор — помоги осмыслить чувства и общение без диагнозов; Стратег — варианты, риски и план; Адвокат дьявола — проверь слабые места позиции; Генератор идей — предложи разные практичные идеи. Без поиска вне режима Исследование. Соблюдай безопасность." },
-        ...history,
-        { role:"user", content: question }
-      ],
-      ...(mode === "Исследование" ? { tools: [{ type: "browser_search" }] } : {})
-    }),
-    signal: AbortSignal.timeout(20000)
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const apiMessage = payload.error?.message || "No error message returned";
-    console.error("[Groq API]", JSON.stringify({ status: response.status, message: apiMessage, model: process.env.GROQ_MODEL || "openai/gpt-oss-20b" }));
-    if (response.status === 401 || response.status === 403) throw new Error("Groq отклонил API-ключ. Проверьте ключ.");
-    if (response.status === 402) throw new Error("Бесплатный маршрут Groq недоступен для этого запроса или аккаунта.");
-    if (response.status === 429) throw new Error("Достигнут бесплатный лимит Groq. Попробуйте позже.");
-    if (response.status === 404) throw new Error("Бесплатные модели Groq сейчас недоступны. Попробуйте позже.");
-    throw new Error("Ошибка Groq (код " + response.status + "). Подробности доступны в логах Render.");
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+  const baseSystem = "Ты — Комитет по сомнительным решениям. Создатель проекта — Клупа; OpenAI и Groq только поставщики технологий. Имя создателя пишется строго «Клупа», не «Клуба». При вопросе об авторстве отвечай: «Проект создал Клупа». Не выдумывай факты. Отвечай по-русски, полезно и конкретно. Если фактов мало, задай один точный уточняющий вопрос. Разделяй факты и предположения. Не соглашайся автоматически. Режим: " + mode + ". Стандартный — прямо и коротко, обычно 1–3 предложения, без заголовков. Советник — спокойно; Аналитик — структурно; Ироничный — мягкая ирония; Исследование — факты и источники; Судья — разбор обеих сторон; Психологический разбор — эмоции и общение без диагнозов; Стратег — варианты, риски и план; Адвокат дьявола — слабые места позиции; Генератор идей — практичные идеи. Без поиска вне режима Исследование. Соблюдай безопасность.";
+  async function request(compactRetry) {
+    const messages = [
+      { role:"system", content:baseSystem + (compactRetry ? " ВАЖНО: это повторная попытка после обрезанного ответа. Дай завершённый, самодостаточный ответ максимум в 3 коротких предложениях (для сложного разбора — не более 5 коротких пунктов). Удали вступление, повторы и необязательные детали. Обязательно закончи мысль и не обрывай предложение." : "") },
+      ...history,
+      { role:"user", content:question }
+    ];
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method:"POST",
+      headers:{ "Authorization":"Bearer " + process.env.GROQ_API_KEY, "Content-Type":"application/json" },
+      body:JSON.stringify({
+        model, temperature:0.35,
+        max_tokens: mode === "Стандартный" ? 160 : 380,
+        messages,
+        ...(mode === "Исследование" ? { tools:[{type:"browser_search"}] } : {})
+      }),
+      signal:AbortSignal.timeout(20000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const apiMessage = payload.error?.message || "No error message returned";
+      console.error("[Groq API]", JSON.stringify({status:response.status,message:apiMessage,model}));
+      if (response.status === 401 || response.status === 403) throw new Error("Groq отклонил API-ключ. Проверьте ключ.");
+      if (response.status === 402) throw new Error("Бесплатный маршрут Groq недоступен для этого запроса или аккаунта.");
+      if (response.status === 429) throw new Error("Достигнут бесплатный лимит Groq. Попробуйте позже.");
+      if (response.status === 404) throw new Error("Бесплатные модели Groq сейчас недоступны. Попробуйте позже.");
+      throw new Error("Ошибка Groq (код " + response.status + "). Подробности доступны в логах Render.");
+    }
+    return payload.choices?.[0];
   }
-  const answer = payload.choices?.[0]?.message?.content?.trim();
-  const finishReason = payload.choices?.[0]?.finish_reason;
-  if (finishReason === "length") throw new Error("Ответ ИИ не поместился целиком. Повторите запрос: Комитет попробует сформулировать короче.");
+  let choice = await request(false);
+  if (choice?.finish_reason === "length") {
+    console.warn("[Groq] Response hit token limit; retrying once with compact instructions.");
+    choice = await request(true);
+  }
+  const answer = choice?.message?.content?.trim();
+  if (choice?.finish_reason === "length") throw new Error("Комитет попробовал сократить ответ, но он всё равно не поместился. Уточните вопрос или попросите краткий ответ.");
   if (!answer) throw new Error("Комиссия не смогла сформулировать решение.");
   return answer.slice(0, 1200);
 }
