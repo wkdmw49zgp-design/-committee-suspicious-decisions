@@ -184,7 +184,12 @@ const server = http.createServer(async (req, res) => {
     if (!isAdmin(req)) return json(res, 401, { error:"Требуется авторизация." });
     return json(res, 200, { ...stats, uptimeSeconds:Math.floor((Date.now() - stats.startedAt)/1000), apiConfigured:!!process.env.GROQ_API_KEY });
   }
-  if (req.method === "GET" && url.pathname === "/admin") return sendFile(res, "admin.html");
+  if (req.method === "GET" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
+    const adminFile = path.join(PUBLIC, "admin.html");
+    if (fs.existsSync(adminFile)) return sendFile(res, "admin.html");
+    res.writeHead(200, { "Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
+    return res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Служебный вход · К.С.Р.</title><link rel="stylesheet" href="/styles.css"></head><body><main class="admin-shell"><a class="brand" href="/">К.С.Р. / СЛУЖЕБНО</a><h1>Закрытая приёмная.</h1><p>Доступ только для уполномоченных сотрудников комитета.</p><form id="login"><label class="sr-only" for="password">Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль администратора" required><button>Войти в систему</button></form><p id="error" class="error" hidden></p><section id="dashboard" hidden><h2>Состояние комиссии</h2><div class="stat-grid"><div class="stat"><b id="verdicts">—</b><span>Выдано вердиктов</span></div><div class="stat"><b id="requests">—</b><span>Всего запросов</span></div><div class="stat"><b id="rejected">—</b><span>Отклонено запросов</span></div><div class="stat"><b id="uptime">—</b><span>Работа сервера</span></div></div><p id="api-status"></p><p class="hint">Счётчики относятся к текущему запуску сервера.</p><button id="logout">Завершить сеанс</button></section></main><script src="/admin.js" defer></script></body></html>`);
+  }
   if (req.method === "GET" && url.pathname === "/") return sendFile(res, "index.html");
   if (req.method === "GET" && /^\/(styles\.css|app\.js|admin\.js)$/.test(url.pathname)) return sendFile(res, url.pathname.slice(1));
   return json(res, 404, { error:"Страница не найдена." });
